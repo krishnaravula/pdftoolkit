@@ -75,7 +75,7 @@ class _EsignScreenState extends ConsumerState<EsignScreen> with PdfJobMixin {
   }
 
   Future<void> _selectPdf() async {
-    final files = await FilePicker.platform.pickFiles(
+    final files = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['pdf'],
     );
@@ -304,7 +304,7 @@ class _EsignScreenState extends ConsumerState<EsignScreen> with PdfJobMixin {
   }
 
   Future<Uint8List?> _importSignature() async {
-    final files = await FilePicker.platform.pickFiles(
+    final files = await FilePicker.pickFiles(
       type: FileType.image,
       withData: true,
     );
@@ -858,3 +858,4 @@ class _SignaturePainter extends CustomPainter {
   bool shouldRepaint(covariant _SignaturePainter oldDelegate) =>
       !identical(oldDelegate.strokes, strokes);
 }
+
