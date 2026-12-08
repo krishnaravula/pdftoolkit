@@ -29,7 +29,7 @@ class HomeScreen extends ConsumerWidget {
   ];
 
   Future<void> _choosePdf(BuildContext context) async {
-    final files = await FilePicker.platform.pickFiles(
+    final files = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['pdf'],
     );
@@ -247,3 +247,4 @@ class _OpenPdfCard extends StatelessWidget {
     );
   }
 }
+
