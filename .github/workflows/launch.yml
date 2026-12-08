@@ -17,7 +17,7 @@ jobs:
           flutter-version: '3.50.2'
       - name: Install Android 16 build toolchain
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "platforms;android-37" "build-tools;36.0.0" "ndk;28.2.13676358"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
       - run: flutter pub upgrade
       - name: Export resolved lockfile for dependency refresh
         run: |
@@ -62,7 +62,7 @@ jobs:
           flutter-version: '3.50.2'
       - name: Install Android 16 build toolchain
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "platforms;android-37" "build-tools;36.0.0" "ndk;28.2.13676358"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
       - run: flutter pub upgrade
       - name: Enable KVM for the Android emulator
         run: |
