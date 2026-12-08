@@ -34,7 +34,7 @@ flutter build appbundle --release
 
 - [ ] Privacy policy hosted and `Env.privacyPolicyUrl` updated
 - [ ] Upload keystore created and `android/key.properties` configured (back up keystore safely)
-- [ ] Release AAB tested on at least one physical Android 10+ device
+- [ ] Release AAB tested on at least one physical Android 16+ device
 - [ ] Play Console Data safety form completed (on-device files only for default build)
 - [ ] Content rating (IARC) questionnaire completed
 - [ ] Store listing text pasted from `play_listing.md`
@@ -48,3 +48,4 @@ flutter build appbundle --release
 ## Content rating
 
 Complete the IARC questionnaire as a utilities/productivity app with no online UGC.
+
