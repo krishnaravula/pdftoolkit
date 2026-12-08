@@ -288,7 +288,7 @@ class _RecentFilesScreenState extends ConsumerState<RecentFilesScreen> {
   }
 
   Future<void> _relinkFile(RecentFileItem file) async {
-    final files = await FilePicker.platform.pickFiles(
+    final files = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['pdf'],
     );
@@ -511,3 +511,4 @@ class _BottomSearchBar extends StatelessWidget {
     );
   }
 }
+
