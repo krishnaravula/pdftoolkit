@@ -1,6 +1,7 @@
 import java.io.FileInputStream
 import java.util.Base64
 import java.util.Properties
+import com.flutter.gradle.tasks.FlutterTask
 
 plugins {
     id("com.android.application")
@@ -33,9 +34,10 @@ val releaseBuildRequested = gradle.startParameter.taskNames.any {
 
 android {
     namespace = "com.pdftoolkit.pdf_tool"
-    // Android 16 (API 36) — latest stable; required for Play submissions from Aug 2026.
+    // Android 16 (API 36) is the minimum and target runtime supported by this app.
     compileSdk = 36
-    ndkVersion = flutter.ndkVersion
+    // Pin the NDK required by pdfium_dart's Android native asset build.
+    ndkVersion = "28.2.13676358"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -44,7 +46,7 @@ android {
 
     defaultConfig {
         applicationId = "com.pdftoolkit.pdf_tool"
-        minSdk = 29
+        minSdk = 36
         targetSdk = 36
         // versionCode / versionName are sourced from pubspec.yaml (e.g. 1.0.0+2).
         versionCode = flutter.versionCode
@@ -94,6 +96,15 @@ android {
     }
 }
 
+// NDK 28.2 ships Android native sysroot libraries through API 35. Keep the
+// app itself at API 36, but compile Flutter native assets against that highest
+// available sysroot so pdfium_dart can link on Android 16 builds.
+gradle.projectsEvaluated {
+    tasks.withType<FlutterTask>().configureEach {
+        minSdkVersion = minOf(minSdkVersion ?: 35, 35)
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
@@ -108,5 +119,6 @@ dependencies {
     // Storage Access Framework helpers (DocumentFile) used by MainActivity for
     // exporting PDFs to a user-picked tree URI. Declared explicitly because it
     // is no longer provided transitively by plugins.
-    implementation("androidx.documentfile:documentfile:1.0.1")
+    implementation("androidx.documentfile:documentfile:1.1.0")
 }
+

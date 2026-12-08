@@ -3,8 +3,8 @@
 Copy the sections below into Google Play Console. Character limits are noted for each field.
 
 **Version:** 1.0.0  
-**Min Android:** 10 (API 29)  
-**Last updated:** November 2026
+**Min Android:** 16 (API 36)
+**Last updated:** December 2026
 
 ---
 
@@ -111,7 +111,7 @@ WHY OFFLINE MATTERS
 
 • No account required
 • No cloud uploads for core PDF processing
-• Works on Android 10 and later
+• Works on Android 16 and later
 • Ideal for sensitive documents and spotty connections
 
 ━━━━━━━━━━━━━━━━━━━━
@@ -164,3 +164,4 @@ Thank you for downloading PDF Tools. We'd love your feedback!
 | Data safety | Files and documents are processed on-device; no ads or analytics |
 
 See [README.md](README.md) for asset requirements (screenshots, feature graphic) and release build steps.
+

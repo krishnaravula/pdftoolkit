@@ -4,7 +4,7 @@ PDF Tools is a free, offline-first PDF reader and utility app for Android. It is
 designed to be useful without accounts, subscriptions, advertising, analytics,
 or cloud uploads.
 
-The app targets Android 10 and newer (`minSdk 29`) and can be selected as the
+The app targets Android 16 and newer (`minSdk 36`) and can be selected as the
 system's default PDF viewer.
 
 ## Download for Android
@@ -86,10 +86,10 @@ store/           Play Store copy and source artwork
 
 ## Requirements
 
-- Flutter stable with Dart 3.12 or newer
+- Flutter 3.50.2 stable with Dart 3.14.2 or newer
 - Android Studio or Android SDK with API 36
-- Java 17 or newer
-- An Android 10+ device or emulator for integration testing
+- JDK 25 or newer for Android/Gradle builds
+- An Android 16+ device or emulator for integration testing
 
 Check the local setup with:
 
