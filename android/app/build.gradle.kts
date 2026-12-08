@@ -44,7 +44,7 @@ android {
 
     defaultConfig {
         applicationId = "com.pdftoolkit.pdf_tool"
-        minSdk = 29
+        minSdk = 36
         targetSdk = 36
         // versionCode / versionName are sourced from pubspec.yaml (e.g. 1.0.0+2).
         versionCode = flutter.versionCode
@@ -108,5 +108,6 @@ dependencies {
     // Storage Access Framework helpers (DocumentFile) used by MainActivity for
     // exporting PDFs to a user-picked tree URI. Declared explicitly because it
     // is no longer provided transitively by plugins.
-    implementation("androidx.documentfile:documentfile:1.0.1")
+    implementation("androidx.documentfile:documentfile:1.1.0")
 }
+
