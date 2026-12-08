@@ -1,6 +1,7 @@
 import java.io.FileInputStream
 import java.util.Base64
 import java.util.Properties
+import com.flutter.gradle.tasks.FlutterTask
 
 plugins {
     id("com.android.application")
@@ -95,6 +96,15 @@ android {
     }
 }
 
+// NDK 28.2 ships Android native sysroot libraries through API 35. Keep the
+// app itself at API 36, but compile Flutter native assets against that highest
+// available sysroot so pdfium_dart can link on Android 16 builds.
+gradle.projectsEvaluated {
+    tasks.withType<FlutterTask>().configureEach {
+        minSdkVersion = minOf(minSdkVersion ?: 35, 35)
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
@@ -111,3 +121,4 @@ dependencies {
     // is no longer provided transitively by plugins.
     implementation("androidx.documentfile:documentfile:1.1.0")
 }
+
