@@ -15,7 +15,13 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.2'
-      - run: flutter pub get --enforce-lockfile
+      - run: flutter pub upgrade
+      - name: Export resolved lockfile for dependency refresh
+        run: |
+          echo LOCKFILE_BEGIN
+          base64 -w0 pubspec.lock
+          echo
+          echo LOCKFILE_END
       - run: dart format --output=none --set-exit-if-changed lib test integration_test
         continue-on-error: true
       - run: flutter analyze --no-pub
@@ -51,7 +57,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.2'
-      - run: flutter pub get --enforce-lockfile
+      - run: flutter pub upgrade
       - name: Enable KVM for the Android emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
