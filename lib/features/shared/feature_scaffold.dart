@@ -87,7 +87,7 @@ mixin PdfJobMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   }
 
   Future<List<String>> pickPdfFiles({bool allowMultiple = false}) async {
-    final files = await FilePicker.platform.pickFiles(
+    final files = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['pdf'],
       allowMultiple: allowMultiple,
@@ -96,7 +96,7 @@ mixin PdfJobMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   }
 
   Future<List<String>> pickImages() async {
-    final files = await FilePicker.platform.pickFiles(
+    final files = await FilePicker.pickFiles(
       type: FileType.image,
       allowMultiple: true,
     );
@@ -158,3 +158,4 @@ Future<String?> promptPassword(BuildContext context) async {
     ),
   );
 }
+
