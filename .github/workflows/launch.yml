@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.2'
@@ -33,7 +33,7 @@ jobs:
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/build.jks" -storepass disposable -keypass disposable -alias build -keyalg RSA -keysize 2048 -validity 7 -dname CN=Temporary
           printf 'storeFile=%s\nstorePassword=disposable\nkeyPassword=disposable\nkeyAlias=build\n' "$RUNNER_TEMP/build.jks" > android/key.properties
-      # Let Flutter regenerate the release registrant without dev-only plugins.
+      # Let Flutter regenerate the Android 16 release registrant without dev-only plugins.
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
@@ -50,7 +50,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '25'
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.50.2'
@@ -75,4 +75,3 @@ jobs:
             timeout 15m flutter drive --no-pub --no-dds --timeout=180 -d emulator-5554
             --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart
             || { result=$?; adb logcat -d -b crash; exit "$result"; }
-
