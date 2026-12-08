@@ -33,8 +33,8 @@ val releaseBuildRequested = gradle.startParameter.taskNames.any {
 
 android {
     namespace = "com.pdftoolkit.pdf_tool"
-    // Android 16 (API 36) — latest stable; required for Play submissions from Aug 2026.
-    compileSdk = 36
+    // Compile against API 37 for the latest permission_handler; min/target remain Android 16.
+    compileSdk = 37
     // Pin the NDK required by pdfium_dart's Android native asset build.
     ndkVersion = "28.2.13676358"
 
@@ -111,4 +111,3 @@ dependencies {
     // is no longer provided transitively by plugins.
     implementation("androidx.documentfile:documentfile:1.1.0")
 }
-
