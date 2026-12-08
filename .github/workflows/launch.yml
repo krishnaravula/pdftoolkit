@@ -14,7 +14,7 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.47.9'
+          flutter-version: '3.50.2'
       - run: flutter pub get --enforce-lockfile
       - run: dart format --output=none --set-exit-if-changed lib test integration_test
         continue-on-error: true
@@ -50,7 +50,7 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.47.9'
+          flutter-version: '3.50.2'
       - run: flutter pub get --enforce-lockfile
       - name: Enable KVM for the Android emulator
         run: |
@@ -69,3 +69,4 @@ jobs:
             timeout 15m flutter drive --no-pub --no-dds --timeout=180 -d emulator-5554
             --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart
             || { result=$?; adb logcat -d -b crash; exit "$result"; }
+
