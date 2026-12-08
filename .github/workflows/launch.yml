@@ -18,13 +18,7 @@ jobs:
       - name: Install Android 16 build toolchain
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
-      - run: flutter pub upgrade
-      - name: Export resolved lockfile for dependency refresh
-        run: |
-          echo LOCKFILE_BEGIN
-          base64 -w0 pubspec.lock
-          echo
-          echo LOCKFILE_END
+      - run: flutter pub get --enforce-lockfile
       - run: dart format --output=none --set-exit-if-changed lib test integration_test
         continue-on-error: true
       - run: flutter analyze --no-pub
@@ -63,7 +57,7 @@ jobs:
       - name: Install Android 16 build toolchain
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
-      - run: flutter pub upgrade
+      - run: flutter pub get --enforce-lockfile
       - name: Enable KVM for the Android emulator
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -81,3 +75,4 @@ jobs:
             timeout 15m flutter drive --no-pub --no-dds --timeout=180 -d emulator-5554
             --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart
             || { result=$?; adb logcat -d -b crash; exit "$result"; }
+
