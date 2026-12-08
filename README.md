@@ -88,7 +88,7 @@ store/           Play Store copy and source artwork
 
 - Flutter 3.50.2 stable with Dart 3.14.2 or newer
 - Android Studio or Android SDK with API 36
-- Java 17 or newer
+- JDK 25 or newer for Android/Gradle builds
 - An Android 16+ device or emulator for integration testing
 
 Check the local setup with:
@@ -212,4 +212,3 @@ For startup, intent, and native-library issues, see
 
 PDF Tools is released under the [MIT License](LICENSE). Third-party dependencies
 retain their own licenses.
-
