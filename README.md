@@ -87,7 +87,7 @@ store/           Play Store copy and source artwork
 ## Requirements
 
 - Flutter 3.50.2 stable with Dart 3.14.2 or newer
-- Android Studio or Android SDK with API 37 (the app still requires Android 16 / API 36 or newer)
+- Android Studio or Android SDK with API 36
 - JDK 25 or newer for Android/Gradle builds
 - An Android 16+ device or emulator for integration testing
 
