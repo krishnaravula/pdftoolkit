@@ -87,22 +87,20 @@ mixin PdfJobMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   }
 
   Future<List<String>> pickPdfFiles({bool allowMultiple = false}) async {
-    final result = await FilePicker.platform.pickFiles(
+    final files = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: const ['pdf'],
       allowMultiple: allowMultiple,
     );
-    if (result == null) return [];
-    return result.paths.whereType<String>().toList();
+    return files.map((file) => file.path).whereType<String>().toList();
   }
 
   Future<List<String>> pickImages() async {
-    final result = await FilePicker.platform.pickFiles(
+    final files = await FilePicker.platform.pickFiles(
       type: FileType.image,
       allowMultiple: true,
     );
-    if (result == null) return [];
-    return result.paths.whereType<String>().toList();
+    return files.map((file) => file.path).whereType<String>().toList();
   }
 
   Widget buildJobStatus(PdfJobProgress progress) {
