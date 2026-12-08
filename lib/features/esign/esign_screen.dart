@@ -306,14 +306,11 @@ class _EsignScreenState extends ConsumerState<EsignScreen> with PdfJobMixin {
   Future<Uint8List?> _importSignature() async {
     final files = await FilePicker.pickFiles(
       type: FileType.image,
-      withData: true,
     );
     if (files.isEmpty) return null;
     final file = files.single;
-    final bytes =
-        file.bytes ??
-        (file.path == null ? null : await File(file.path!).readAsBytes());
-    if (bytes == null || bytes.isEmpty) return null;
+    final bytes = await file.readAsBytes();
+    if (bytes.isEmpty) return null;
     return normalizeSignatureImageInIsolate(bytes);
   }
 
