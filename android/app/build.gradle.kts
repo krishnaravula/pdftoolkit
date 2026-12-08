@@ -35,7 +35,8 @@ android {
     namespace = "com.pdftoolkit.pdf_tool"
     // Android 16 (API 36) — latest stable; required for Play submissions from Aug 2026.
     compileSdk = 36
-    ndkVersion = flutter.ndkVersion
+    // Pin the NDK required by pdfium_dart's Android native asset build.
+    ndkVersion = "28.2.13676358"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
