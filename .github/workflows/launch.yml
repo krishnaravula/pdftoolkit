@@ -37,7 +37,7 @@ jobs:
           printf 'storeFile=%s\nstorePassword=disposable\nkeyPassword=disposable\nkeyAlias=build\n' "$RUNNER_TEMP/build.jks" > android/key.properties
       # Let Flutter regenerate the Android 16 release registrant without dev-only plugins.
       - run: flutter build apk --release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
