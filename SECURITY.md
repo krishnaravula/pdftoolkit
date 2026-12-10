@@ -1,21 +1,19 @@
 # Security Policy
 
+PDF Tools processes documents locally on Android. Please do not include document contents, passwords, personal data, or private file paths in a report.
+
 ## Supported Versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+| Version | Supported |
+| --- | --- |
+| 2.x | Yes |
+| 1.x | Best effort |
+| < 1.0 | No |
 
 ## Reporting a Vulnerability
 
-Use this section to tell people how to report a vulnerability.
+Please report suspected vulnerabilities privately through [GitHub's private vulnerability reporting](https://github.com/krishnaravula/pdftoolkit/security/advisories/new). If that form is unavailable, contact the repository owner through the email listed on the owner's GitHub profile.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Do not open a public issue for an undisclosed vulnerability.
+
+Please include the affected version, Android version/device, reproduction steps, impact, and any safe proof of concept. You can expect an acknowledgement within 7 days and a follow-up when the report is triaged.

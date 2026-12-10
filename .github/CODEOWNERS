@@ -1,0 +1,6 @@
+# Default reviewer for every change.
+* @krishnaravula
+
+# Keep CI and security policy changes visible to the repository owner.
+/.github/ @krishnaravula
+/SECURITY.md @krishnaravula

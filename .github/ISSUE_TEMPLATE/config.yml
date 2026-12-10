@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/krishnaravula/pdftoolkit/security/advisories/new
+    about: Please report security issues privately instead of opening a public issue.
+  - name: Usage questions and ideas
+    url: https://github.com/krishnaravula/pdftoolkit/discussions
+    about: Ask questions and discuss improvements with the community.
