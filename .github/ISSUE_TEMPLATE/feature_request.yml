@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest an improvement to PDF Tools.
+title: "feature: "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What user problem or workflow is missing?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior you would like to see.
+    validations:
+      required: true
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Product principles
+      options:
+        - label: This can work offline and keep documents on-device.
+          required: true
+        - label: This does not require accounts, ads, tracking, or a paid tier.
+          required: true
