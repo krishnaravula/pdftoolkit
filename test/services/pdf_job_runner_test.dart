@@ -14,6 +14,7 @@ void main() {
 
     final result = await runner.run<String>(
       progress: controller,
+      cancellationToken: PdfCancellationToken(),
       task: (reporter) async {
         reporter.update(1, 2, 'working');
         return 'done';
@@ -38,8 +39,9 @@ void main() {
     await expectLater(
       () => runner.run<void>(
         progress: controller,
+        cancellationToken: PdfCancellationToken(),
         task: (reporter) async {
-          runner.cancel();
+          reporter.cancellationToken.cancel();
         },
       ),
       throwsA(isA<PdfOperationCancelledException>()),
@@ -61,6 +63,7 @@ void main() {
     await expectLater(
       () => runner.run<void>(
         progress: controller,
+        cancellationToken: PdfCancellationToken(),
         task: (_) async => throw StateError('boom'),
       ),
       throwsA(isA<StateError>()),
@@ -85,8 +88,9 @@ void main() {
       await expectLater(
         () => runner.run<void>(
           progress: controller,
+          cancellationToken: PdfCancellationToken(),
           task: (reporter) async {
-            runner.cancel();
+            reporter.cancellationToken.cancel();
             reporter.checkCancelled();
           },
         ),

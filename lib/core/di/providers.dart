@@ -62,8 +62,6 @@ final pdfProcessingServiceProvider = Provider<PdfProcessingService>((ref) {
   );
 });
 
-final pdfJobRunnerProvider = Provider<PdfJobRunner>((ref) => PdfJobRunner());
-
 final shareServiceProvider = Provider<ShareService>((ref) => ShareService());
 
 final pageEnhancerProvider = Provider<PageEnhancer>((ref) => PageEnhancer());
@@ -96,39 +94,56 @@ class PdfJobNotifier extends StateNotifier<PdfJobProgress> {
     : super(const PdfJobProgress(status: PdfJobStatus.idle));
 
   final PdfJobRunner _runner;
+  PdfCancellationToken? _activeToken;
 
-  void cancel() => _runner.cancel();
+  void cancel() => _activeToken?.cancel();
 
   void reset() {
-    _runner.reset();
+    if (_activeToken != null) return;
     state = const PdfJobProgress(status: PdfJobStatus.idle);
+  }
+
+  @override
+  void dispose() {
+    cancel();
+    super.dispose();
   }
 
   Future<T?> execute<T>(
     Future<T> Function(PdfProgressReporter reporter) task,
   ) async {
+    if (_activeToken != null) {
+      throw const PdfProcessingException('A PDF operation is already running.');
+    }
+    final token = _activeToken = PdfCancellationToken();
     final controller = StreamController<PdfJobProgress>(sync: true);
-    final sub = controller.stream.listen((progress) => state = progress);
+    final sub = controller.stream.listen((progress) {
+      if (mounted) state = progress;
+    });
 
     try {
-      return await _runner.run(progress: controller, task: task);
+      return await _runner.run(
+        progress: controller,
+        task: task,
+        cancellationToken: token,
+      );
     } on StateError catch (e) {
       if (e.message != 'cancelled') rethrow;
-      state = const PdfJobProgress(status: PdfJobStatus.cancelled);
+      if (mounted) state = const PdfJobProgress(status: PdfJobStatus.cancelled);
       return null;
     } on PdfOperationCancelledException {
-      state = const PdfJobProgress(status: PdfJobStatus.cancelled);
       return null;
     } finally {
       await sub.cancel();
       await controller.close();
+      _activeToken = null;
     }
   }
 }
 
-final pdfJobNotifierProvider =
-    StateNotifierProvider<PdfJobNotifier, PdfJobProgress>((ref) {
-      return PdfJobNotifier(ref.watch(pdfJobRunnerProvider));
+final pdfJobNotifierProvider = StateNotifierProvider.autoDispose
+    .family<PdfJobNotifier, PdfJobProgress, Object>((ref, _) {
+      return PdfJobNotifier(PdfJobRunner());
     });
 
 class ScanSessionNotifier extends StateNotifier<List<ScanPage>> {

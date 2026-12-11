@@ -1,7 +1,5 @@
 import 'dart:io';
 
-import 'package:image/image.dart' as img;
-
 import '../../core/utils/image_processing.dart';
 import '../../domain/entities/scan_page.dart';
 
@@ -16,27 +14,8 @@ class PageEnhancer {
       return outputPath;
     }
 
-    final bytes = await File(inputPath).readAsBytes();
-    final decoded = img.decodeImage(bytes);
-    if (decoded == null) {
-      throw StateError('Could not decode image');
-    }
-
-    img.Image processed;
-    switch (mode) {
-      case ScanEnhancementMode.grayscale:
-        processed = img.grayscale(decoded);
-      case ScanEnhancementMode.blackAndWhite:
-        final gray = img.grayscale(decoded);
-        processed = img.luminanceThreshold(gray, threshold: 0.5);
-      case ScanEnhancementMode.color:
-        processed = decoded;
-    }
-
-    final jpegBytes = await encodeJpegFromImageInIsolate(
-      processed,
-      quality: 90,
-    );
+    final bytes = await readImageFile(File(inputPath));
+    final jpegBytes = await enhanceScanImageInIsolate(bytes, mode);
     await File(outputPath).writeAsBytes(jpegBytes);
     return outputPath;
   }

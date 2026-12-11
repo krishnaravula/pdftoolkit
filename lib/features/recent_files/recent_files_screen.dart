@@ -109,9 +109,8 @@ class _RecentFilesScreenState extends ConsumerState<RecentFilesScreen> {
       } catch (e) {
         final message = userFriendlyError(e);
         if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(message)));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(message)));
         }
         return;
       }
@@ -191,9 +190,8 @@ class _RecentFilesScreenState extends ConsumerState<RecentFilesScreen> {
     final validationError = validateRenameFilename(newName);
     if (validationError != null) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(validationError)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(validationError)));
       }
       return;
     }
@@ -205,9 +203,8 @@ class _RecentFilesScreenState extends ConsumerState<RecentFilesScreen> {
       );
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
       }
     }
   }
@@ -278,9 +275,8 @@ class _RecentFilesScreenState extends ConsumerState<RecentFilesScreen> {
       await _refreshExistence();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
       }
     } finally {
       if (mounted) setState(() => _actionInProgress = false);
@@ -302,9 +298,8 @@ class _RecentFilesScreenState extends ConsumerState<RecentFilesScreen> {
       await _refreshExistence();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
       }
     }
   }
@@ -511,4 +506,3 @@ class _BottomSearchBar extends StatelessWidget {
     );
   }
 }
-

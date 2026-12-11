@@ -220,9 +220,8 @@ class _OpenPdfCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               'Use PDF Tools as your everyday viewer, then edit or share when needed.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: scheme.onPrimaryContainer,
-              ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: scheme.onPrimaryContainer),
             ),
             const SizedBox(height: 16),
             Wrap(
@@ -247,4 +246,3 @@ class _OpenPdfCard extends StatelessWidget {
     );
   }
 }
-

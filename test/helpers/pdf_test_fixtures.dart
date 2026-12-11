@@ -3,6 +3,9 @@ import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
 import 'package:pdf/pdf.dart' as pdf;
+// The public API has no inherited CropBox setter.
+// ignore: implementation_imports
+import 'package:pdf/src/pdf/format/array.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdfrx/pdfrx.dart';
 
@@ -183,6 +186,33 @@ class PdfTestFixtures {
     } finally {
       await doc.dispose();
     }
+  }
+
+  Future<String> inheritedCropWithMarkers(int quarterTurns) async {
+    final doc = pdf.PdfDocument();
+    doc.pdfPageList.params['/CropBox'] = PdfArray.fromNum([30, 40, 130, 100]);
+    final page = pdf.PdfPage(
+      doc,
+      pageFormat: const pdf.PdfPageFormat(160, 140),
+      rotate: pdf.PdfPageRotation.values[quarterTurns],
+    );
+    final graphics = page.getGraphics();
+    for (final (x, y, color) in [
+      (50.0, 52.0, pdf.PdfColors.red),
+      (110.0, 52.0, pdf.PdfColors.green),
+      (50.0, 88.0, pdf.PdfColors.blue),
+      (110.0, 88.0, pdf.PdfColors.orange),
+    ]) {
+      graphics
+        ..setFillColor(color)
+        ..drawBox(pdf.PdfRect(x - 8, y - 8, 16, 16))
+        ..fillPath();
+    }
+    graphics
+      ..setFillColor(pdf.PdfColors.black)
+      ..drawBox(const pdf.PdfRect(40, 110, 80, 20))
+      ..fillPath();
+    return _write('inherited_crop_$quarterTurns.pdf', await doc.save());
   }
 
   String _path(String fileName) =>

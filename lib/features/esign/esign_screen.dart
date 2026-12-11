@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -168,9 +167,8 @@ class _EsignScreenState extends ConsumerState<EsignScreen> with PdfJobMixin {
         if (mounted) setState(() => _savedSignature = choice.pngBytes);
       } catch (error) {
         if (mounted) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(userFriendlyError(error))));
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(userFriendlyError(error))));
         }
       }
     }
@@ -304,12 +302,10 @@ class _EsignScreenState extends ConsumerState<EsignScreen> with PdfJobMixin {
   }
 
   Future<Uint8List?> _importSignature() async {
-    final files = await FilePicker.pickFiles(
-      type: FileType.image,
-    );
+    final files = await FilePicker.pickFiles(type: FileType.image);
     if (files.isEmpty) return null;
     final file = files.single;
-    final bytes = await file.readAsBytes();
+    final bytes = await readImageBytes(file.readAsByteStream());
     if (bytes.isEmpty) return null;
     return normalizeSignatureImageInIsolate(bytes);
   }
@@ -396,9 +392,8 @@ class _EsignScreenState extends ConsumerState<EsignScreen> with PdfJobMixin {
       await _placeNewStamp(await _renderDateStamp());
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(userFriendlyError(error))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(userFriendlyError(error))));
       }
     }
   }
@@ -436,7 +431,7 @@ class _EsignScreenState extends ConsumerState<EsignScreen> with PdfJobMixin {
 
   @override
   Widget build(BuildContext context) {
-    final progress = ref.watch(pdfJobNotifierProvider);
+    final progress = watchJobProgress();
     final running = progress.status == PdfJobStatus.running || isJobRunning;
     final path = _inputPath;
     return FeatureScaffold(
@@ -582,8 +577,7 @@ class _EsignScreenState extends ConsumerState<EsignScreen> with PdfJobMixin {
         const Expanded(
           child: EmptyState(
             icon: Icons.draw_outlined,
-            message:
-                'Choose a PDF, create or import a signature, and place it on the page.',
+            message: 'Choose a PDF, create or import a signature, and place it on the page.',
           ),
         ),
         AppPrimaryButton(
@@ -621,9 +615,8 @@ class _EsignScreenState extends ConsumerState<EsignScreen> with PdfJobMixin {
               color: Theme.of(context).colorScheme.primary,
               width: 1.5,
             ),
-            color: Theme.of(
-              context,
-            ).colorScheme.surface.withValues(alpha: 0.12),
+            color: Theme.of(context).colorScheme.surface
+                .withValues(alpha: 0.12),
           ),
           child: Stack(
             fit: StackFit.expand,
@@ -855,4 +848,3 @@ class _SignaturePainter extends CustomPainter {
   bool shouldRepaint(covariant _SignaturePainter oldDelegate) =>
       !identical(oldDelegate.strokes, strokes);
 }
-

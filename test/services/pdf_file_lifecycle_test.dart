@@ -14,9 +14,8 @@ void main() {
     addTearDown(() => directory.delete(recursive: true));
     Pdfrx.cacheDirectoryPath ??= directory.path;
 
-    final path = await PdfTestFixtures(
-      directory,
-    ).letterTextDocument(pageCount: 1);
+    final path = await PdfTestFixtures(directory)
+        .letterTextDocument(pageCount: 1);
     expect(await PdfService().pageCount(path), 1);
     File(path).deleteSync();
   });

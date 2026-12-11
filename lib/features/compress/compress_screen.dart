@@ -53,7 +53,7 @@ class _CompressScreenState extends ConsumerState<CompressScreen>
       );
     }
 
-    final progress = ref.watch(pdfJobNotifierProvider);
+    final progress = watchJobProgress();
 
     final isRunning = progress.status == PdfJobStatus.running || isJobRunning;
 

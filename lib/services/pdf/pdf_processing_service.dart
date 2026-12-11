@@ -11,8 +11,11 @@ import 'pdf_service.dart';
 
 export 'pdf_service.dart' show SplitMode;
 
-typedef PdfProgressCallback =
-    void Function(int current, int total, String message);
+typedef PdfProgressCallback = void Function(
+  int current,
+  int total,
+  String message,
+);
 
 /// Facade over [PdfService] with validation, temp outputs, and error handling.
 class PdfProcessingService {

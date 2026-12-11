@@ -189,6 +189,65 @@ void main() {
     }
   });
 
+  for (final turns in [0, 1, 2, 3]) {
+    test(
+      'preserves visible content with inherited crop and ${turns * 90}° rotation',
+      () async {
+        final input = await fixtures.inheritedCropWithMarkers(turns);
+        final square = await fixtures.customSizeTextDocument(
+          width: 180,
+          height: 180,
+        );
+        final result = out('merged.pdf');
+        await service.mergePdfs([square, input], outputPath: result);
+
+        final source = await PdfDocument.openFile(input);
+        addTearDown(source.dispose);
+        final merged = await PdfDocument.openFile(result);
+        addTearDown(merged.dispose);
+        final before = await _render(source.pages.single);
+        final after = await _render(merged.pages[1]);
+        expect(before.width, turns.isOdd ? 60 : 100);
+        expect(before.height, turns.isOdd ? 100 : 60);
+
+        // The visible 100x60 rectangle fits a 180x180 square with 36pt margins.
+        final (x, y, width, height) = turns.isOdd
+            ? (36, 0, 108, 180)
+            : (0, 36, 180, 108);
+        for (final dx in [0.2, 0.8]) {
+          for (final dy in [0.2, 0.8]) {
+            final expected = before.getPixel(
+              (before.width * dx).round(),
+              (before.height * dy).round(),
+            );
+            final actual = after.getPixel(
+              (x + width * dx).round(),
+              (y + height * dy).round(),
+            );
+            expect(
+              _luminance(expected),
+              lessThan(245),
+              reason: 'source marker',
+            );
+            expect(actual.r, closeTo(expected.r, 3));
+            expect(actual.g, closeTo(expected.g, 3));
+            expect(actual.b, closeTo(expected.b, 3));
+          }
+        }
+        for (final edge in [18, 162]) {
+          final margin = turns.isOdd
+              ? after.getPixel(edge, 90)
+              : after.getPixel(90, edge);
+          expect(
+            _luminance(margin),
+            greaterThan(250),
+            reason: 'clear crop margin',
+          );
+        }
+      },
+    );
+  }
+
   test(
     'text on vector pages remains extractable after normalization',
     () async {
@@ -217,40 +276,37 @@ void main() {
     },
   );
 
-  test(
-    'merging the same files repeatedly does not accumulate transforms',
-    () async {
-      final letter = await fixtures.letterTextDocument(pageCount: 4);
-      final scanned = await fixtures.scannedImageDocument(
-        widthPts: 1609,
-        heightPts: 2000,
-      );
+  test('merging the same files repeatedly does not accumulate transforms', () async {
+    final letter = await fixtures.letterTextDocument(pageCount: 4);
+    final scanned = await fixtures.scannedImageDocument(
+      widthPts: 1609,
+      heightPts: 2000,
+    );
 
-      final first = out('first.pdf');
-      final second = out('second.pdf');
-      await service.mergePdfs([letter, scanned], outputPath: first);
-      await service.mergePdfs([letter, scanned], outputPath: second);
+    final first = out('first.pdf');
+    final second = out('second.pdf');
+    await service.mergePdfs([letter, scanned], outputPath: first);
+    await service.mergePdfs([letter, scanned], outputPath: second);
 
-      final b1 = await readPageBoxes(first);
-      final b2 = await readPageBoxes(second);
-      expect(b1.length, b2.length);
-      for (var i = 0; i < b1.length; i++) {
-        expect(b1[i].mediaWidth, closeTo(b2[i].mediaWidth, 1e-3));
-        expect(b1[i].mediaHeight, closeTo(b2[i].mediaHeight, 1e-3));
-      }
+    final b1 = await readPageBoxes(first);
+    final b2 = await readPageBoxes(second);
+    expect(b1.length, b2.length);
+    for (var i = 0; i < b1.length; i++) {
+      expect(b1[i].mediaWidth, closeTo(b2[i].mediaWidth, 1e-3));
+      expect(b1[i].mediaHeight, closeTo(b2[i].mediaHeight, 1e-3));
+    }
 
-      // Re-merge an already-normalized output; sizes must stay at the target and
-      // the scanned page must still be visible (no shrinking spiral).
-      final reMerged = out('remerged.pdf');
-      await service.mergePdfs([first, first], outputPath: reMerged);
-      final b3 = await readPageBoxes(reMerged);
-      expect(b3, hasLength(b1.length * 2));
-      for (final b in b3) {
-        expect(b.mediaWidth, closeTo(612, _tol));
-        expect(b.mediaHeight, closeTo(792, _tol));
-      }
-    },
-  );
+    // Re-merge an already-normalized output; sizes must stay at the target and
+    // the scanned page must still be visible (no shrinking spiral).
+    final reMerged = out('remerged.pdf');
+    await service.mergePdfs([first, first], outputPath: reMerged);
+    final b3 = await readPageBoxes(reMerged);
+    expect(b3, hasLength(b1.length * 2));
+    for (final b in b3) {
+      expect(b.mediaWidth, closeTo(612, _tol));
+      expect(b.mediaHeight, closeTo(792, _tol));
+    }
+  });
 
   test('preserveOriginal keeps mixed page sizes', () async {
     final letter = await fixtures.letterTextDocument(pageCount: 1);

@@ -148,9 +148,8 @@ class _PageEditorScreenState extends ConsumerState<PageEditorScreen>
   }
 
   void _showError(Object error) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(userFriendlyError(error))));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(userFriendlyError(error))));
   }
 
   void _commit(List<_OrganizerPage> nextPages) {
@@ -266,7 +265,7 @@ class _PageEditorScreenState extends ConsumerState<PageEditorScreen>
 
   @override
   Widget build(BuildContext context) {
-    final progress = ref.watch(pdfJobNotifierProvider);
+    final progress = watchJobProgress();
     final isRunning = progress.status == PdfJobStatus.running || isJobRunning;
 
     return FeatureScaffold(
@@ -318,8 +317,7 @@ class _PageEditorScreenState extends ConsumerState<PageEditorScreen>
           Expanded(
             child: _pages.isEmpty
                 ? const EmptyState(
-                    message:
-                        'Choose a PDF, then drag pages to reorder them. You can also rotate, duplicate, insert, or remove pages.',
+                    message: 'Choose a PDF, then drag pages to reorder them. You can also rotate, duplicate, insert, or remove pages.',
                   )
                 : ReorderableListView.builder(
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 16),
