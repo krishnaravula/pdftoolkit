@@ -24,42 +24,13 @@ void main() {
   });
 
   test('rejects dimensions over the pixel limit before decoding', () async {
-    // PNG metadata only. No pixel data is needed to exceed the decode budget.
-    final bytes = Uint8List.fromList([
-      137,
-      80,
-      78,
-      71,
-      13,
-      10,
-      26,
-      10,
-      0,
-      0,
-      0,
-      13,
-      73,
-      72,
-      68,
-      82,
-      0,
-      0,
-      31,
-      64,
-      0,
-      0,
-      31,
-      64,
-      8,
-      2,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-      0,
-    ]);
+    // Use a valid, compressed grayscale PNG so corruption or the byte limit
+    // cannot account for the rejection.
+    final bytes = img.encodePng(
+      img.Image(width: 4001, height: 4000, numChannels: 1),
+      level: 1,
+    );
+    expect(bytes.length, lessThan(maxImageInputBytes));
     final rejected = throwsA(isA<FileAccessException>());
     await expectLater(prepareImageForPdfInIsolate(bytes), rejected);
     await expectLater(normalizeSignatureImageInIsolate(bytes), rejected);
