@@ -1,5 +1,87 @@
+import 'dart:io' show File;
+import 'dart:typed_data' show BytesBuilder;
+
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
+
+import '../../domain/entities/scan_page.dart';
+import '../errors/app_exception.dart';
+
+const maxImageInputBytes = 24 * 1024 * 1024;
+const maxImageInputPixels = 16 * 1000 * 1000;
+
+Future<Uint8List> readImageFile(File file) => readImageBytes(file.openRead());
+
+Future<Uint8List> readImageBytes(Stream<List<int>> chunks) async {
+  final bytes = BytesBuilder(copy: false);
+  await for (final chunk in chunks) {
+    _checkImageByteLength(bytes.length + chunk.length);
+    bytes.add(chunk);
+  }
+  return bytes.takeBytes();
+}
+
+void _checkImageByteLength(int length) {
+  if (length > maxImageInputBytes) {
+    throw const FileAccessException('Choose an image smaller than 24 MiB.');
+  }
+}
+
+T _withImageLimits<T>(Uint8List bytes, T Function() decode) {
+  _checkImageByteLength(bytes.length);
+  final previousLimit = img.Decoder.defaultMaxPixels;
+  // Decoder construction and use are synchronous within this isolate.
+  img.Decoder.defaultMaxPixels = maxImageInputPixels;
+  try {
+    return decode();
+  } on img.ImageException {
+    throw _invalidImage();
+  } finally {
+    img.Decoder.defaultMaxPixels = previousLimit;
+  }
+}
+
+img.Image _decodeImage(Uint8List bytes) => _withImageLimits(bytes, () {
+  final image = img.decodeImage(bytes, frame: 0);
+  if (image == null) throw _invalidImage();
+  return image;
+});
+
+FileAccessException _invalidImage() => const FileAccessException(
+  'This image could not be read. Use a supported image up to 16 megapixels.',
+);
+
+/// Checks the scan before passing its bytes to the crop widget's decoder.
+Future<void> validateScanImageInIsolate(Uint8List bytes) =>
+    compute(_validateScanImage, bytes);
+
+void _validateScanImage(Uint8List bytes) => _withImageLimits(bytes, () {
+  final info = img.findDecoderForData(bytes)?.startDecode(bytes);
+  if (info == null ||
+      info.width <= 0 ||
+      info.height <= 0 ||
+      info.width > maxImageInputPixels ~/ info.height) {
+    throw _invalidImage();
+  }
+});
+
+Future<Uint8List> enhanceScanImageInIsolate(
+  Uint8List bytes,
+  ScanEnhancementMode mode,
+) => compute(_enhanceScanImage, (bytes, mode));
+
+Uint8List _enhanceScanImage((Uint8List, ScanEnhancementMode) args) {
+  final image = _decodeImage(args.$1);
+  final processed = switch (args.$2) {
+    ScanEnhancementMode.grayscale => img.grayscale(image),
+    ScanEnhancementMode.blackAndWhite => img.luminanceThreshold(
+      img.grayscale(image),
+      threshold: 0.5,
+    ),
+    ScanEnhancementMode.color => image,
+  };
+  return encodeJpegFromImageBytes(processed, 90);
+}
 
 /// Top-level functions for [compute] — must be top-level or static.
 
@@ -36,8 +118,7 @@ Future<ImageToPdfPayload> prepareImageForPdfInIsolate(
 }
 
 ImageToPdfPayload _prepareImageForPdfWorker(_PrepareImageForPdfArgs args) {
-  var image = img.decodeImage(args.bytes);
-  if (image == null) throw const FormatException('Image could not be decoded.');
+  var image = _decodeImage(args.bytes);
 
   if (image.width > args.maxDimension || image.height > args.maxDimension) {
     image = img.copyResize(
@@ -66,8 +147,7 @@ Future<Uint8List> normalizeSignatureImageInIsolate(
 }
 
 Uint8List _normalizeSignatureImageWorker(_NormalizeImageArgs args) {
-  var image = img.decodeImage(args.bytes);
-  if (image == null) throw const FormatException('Image could not be decoded.');
+  var image = _decodeImage(args.bytes);
   if (image.width > args.maxDimension || image.height > args.maxDimension) {
     image = img.copyResize(
       image,

@@ -74,12 +74,14 @@ class StorageRepository {
   ) async {
     try {
       final normalized = ensurePdfFileName(outputFileName);
-      final uri = await _channel
-          .invokeMethod<String>('exportPdfToTreeUri', <String, dynamic>{
-            'treeUri': treeUri.toString(),
-            'sourceFilePath': sourceFile.path,
-            'outputFileName': normalized,
-          });
+      final uri = await _channel.invokeMethod<String>(
+        'exportPdfToTreeUri',
+        <String, dynamic>{
+          'treeUri': treeUri.toString(),
+          'sourceFilePath': sourceFile.path,
+          'outputFileName': normalized,
+        },
+      );
       if (uri == null || uri.isEmpty) {
         throw const FileAccessException('Folder export failed.');
       }

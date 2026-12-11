@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:crop_your_image/crop_your_image.dart';
 
@@ -11,6 +12,7 @@ import 'package:uuid/uuid.dart';
 import '../../core/di/providers.dart';
 
 import '../../core/utils/error_messages.dart';
+import '../../core/utils/image_processing.dart';
 
 import '../../core/widgets/app_widgets.dart';
 
@@ -36,7 +38,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> with PdfJobMixin {
   Widget build(BuildContext context) {
     final pages = ref.watch(scanSessionProvider);
 
-    final progress = ref.watch(pdfJobNotifierProvider);
+    final progress = watchJobProgress();
 
     final isRunning = progress.status == PdfJobStatus.running || isJobRunning;
 
@@ -98,9 +100,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> with PdfJobMixin {
       ref.read(scanSessionProvider.notifier).setPages(pages);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
       }
     } finally {
       if (mounted) setState(() => _scanning = false);
@@ -126,9 +127,8 @@ class _ScanScreenState extends ConsumerState<ScanScreen> with PdfJobMixin {
       ref.read(scanSessionProvider.notifier).setPages(newPages);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
       }
     } finally {
       if (mounted) setState(() => _scanning = false);
@@ -190,7 +190,17 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
   final _cropController = CropController();
 
   Future<void> _cropPage(int index, ScanPage page) async {
-    final bytes = await File(page.imagePath).readAsBytes();
+    final Uint8List bytes;
+    try {
+      bytes = await readImageFile(File(page.imagePath));
+      await validateScanImageInIsolate(bytes);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
+      }
+      return;
+    }
 
     if (!mounted) return;
 
@@ -267,9 +277,8 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
       ref.read(scanSessionProvider.notifier).setPages(newPages);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
       }
     }
   }
@@ -318,6 +327,7 @@ class _ScanReviewScreenState extends ConsumerState<ScanReviewScreen> {
 
                         child: Image.file(
                           File(page.imagePath),
+                          cacheWidth: 640,
 
                           fit: BoxFit.contain,
                         ),

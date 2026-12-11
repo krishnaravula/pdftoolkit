@@ -43,7 +43,7 @@ class _SplitScreenState extends ConsumerState<SplitScreen> with PdfJobMixin {
 
   @override
   Widget build(BuildContext context) {
-    final progress = ref.watch(pdfJobNotifierProvider);
+    final progress = watchJobProgress();
     final isRunning = progress.status == PdfJobStatus.running || isJobRunning;
 
     return FeatureScaffold(

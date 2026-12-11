@@ -381,9 +381,8 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
       if (mounted) context.replace('/viewer', extra: newPath);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
       }
     }
   }
@@ -426,9 +425,8 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
       if (mounted) context.pop();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
       }
     }
   }
@@ -447,9 +445,8 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
     }
   }
 

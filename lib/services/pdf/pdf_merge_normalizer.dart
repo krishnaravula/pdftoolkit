@@ -96,15 +96,17 @@ class PdfMergeNormalizer {
     Future<void> processBatch() async {
       if (pageBatch.isEmpty) return;
       cancellationToken?.throwIfCancelled();
-      final result = await PdfrxEntryFunctions.instance
-          .compute(_mergeOnWorker, (
-            destAddress: destAddress,
-            srcAddresses: srcAddresses,
-            pageRefs: pageBatch,
-            destStartIndex: completed,
-            targetWidth: target.width,
-            targetHeight: target.height,
-          ));
+      final result = await PdfrxEntryFunctions.instance.compute(
+        _mergeOnWorker,
+        (
+          destAddress: destAddress,
+          srcAddresses: srcAddresses,
+          pageRefs: pageBatch,
+          destStartIndex: completed,
+          targetWidth: target.width,
+          targetHeight: target.height,
+        ),
+      );
       normalized += result.$1;
       copied += result.$2;
       completed += pageBatch.length;
@@ -186,14 +188,14 @@ bool _placePage({
   required double targetWidth,
   required double targetHeight,
 }) {
-  final geometry = _readGeometry(pdf, src, srcPageIndex);
+  final geometry = _readFormGeometry(pdf, src, srcPageIndex);
 
   final alreadyMatches =
-      geometry.rotationQuarterTurns == 0 &&
-      geometry.visibleBox.left.abs() < _epsilon &&
-      geometry.visibleBox.bottom.abs() < _epsilon &&
-      (geometry.displayWidth - targetWidth).abs() < _epsilon &&
-      (geometry.displayHeight - targetHeight).abs() < _epsilon;
+      geometry.rotation == 0 &&
+      geometry.left.abs() < _epsilon &&
+      geometry.bottom.abs() < _epsilon &&
+      (geometry.width - targetWidth).abs() < _epsilon &&
+      (geometry.height - targetHeight).abs() < _epsilon;
 
   if (alreadyMatches) {
     _importPageVerbatim(pdf, dest, src, srcPageIndex, destIndex);
@@ -201,8 +203,8 @@ bool _placePage({
   }
 
   final fit = computeFitTransform(
-    visibleWidth: geometry.displayWidth,
-    visibleHeight: geometry.displayHeight,
+    visibleWidth: geometry.width,
+    visibleHeight: geometry.height,
     targetWidth: targetWidth,
     targetHeight: targetHeight,
   );
@@ -219,42 +221,31 @@ bool _placePage({
   return true;
 }
 
-PdfPageGeometry _readGeometry(
-  pdfium.PDFium pdf,
-  pdfium.FPDF_DOCUMENT src,
-  int pageIndex,
-) {
+({int rotation, double left, double bottom, double width, double height})
+_readFormGeometry(pdfium.PDFium pdf, pdfium.FPDF_DOCUMENT src, int pageIndex) {
   final page = pdf.FPDF_LoadPage(src, pageIndex);
+  if (page == nullptr) {
+    throw StateError('Could not load source page $pageIndex');
+  }
   try {
-    final rotation = pdf.FPDFPage_GetRotation(page);
-    final media = _readBox(pdf, page, isMedia: true);
-    final crop = _readBox(pdf, page, isMedia: false);
-    return PdfPageGeometry.from(
-      mediaBox: media,
-      cropBox: crop,
-      rotationDegrees: rotation * 90,
-    );
+    return using((arena) {
+      final box = arena<pdfium.FS_RECTF>();
+      if (pdf.FPDF_GetPageBoundingBox(page, box) == 0) {
+        throw StateError('Could not read source page bounds for $pageIndex');
+      }
+      // These values use the same resolved (including inherited) boxes and
+      // rotation as the form exported by PDFium.
+      return (
+        rotation: pdf.FPDFPage_GetRotation(page),
+        left: box.ref.left,
+        bottom: box.ref.bottom,
+        width: pdf.FPDF_GetPageWidthF(page),
+        height: pdf.FPDF_GetPageHeightF(page),
+      );
+    });
   } finally {
     pdf.FPDF_ClosePage(page);
   }
-}
-
-PdfBox? _readBox(
-  pdfium.PDFium pdf,
-  pdfium.FPDF_PAGE page, {
-  required bool isMedia,
-}) {
-  return using((arena) {
-    final left = arena<Float>();
-    final bottom = arena<Float>();
-    final right = arena<Float>();
-    final top = arena<Float>();
-    final ok = isMedia
-        ? pdf.FPDFPage_GetMediaBox(page, left, bottom, right, top)
-        : pdf.FPDFPage_GetCropBox(page, left, bottom, right, top);
-    if (ok == 0) return null;
-    return PdfBox(left.value, bottom.value, right.value, top.value);
-  });
 }
 
 void _importPageVerbatim(
@@ -300,6 +291,9 @@ void _placePageAsForm({
     }
 
     using((arena) {
+      // FPDF_NewXObjectFromPage stores the page's rotation and crop-origin
+      // translation in the form's own Matrix. This outer matrix fits and
+      // centers those display coordinates on the destination page.
       final matrix = arena<pdfium.FS_MATRIX>();
       matrix.ref
         ..a = fit.scale

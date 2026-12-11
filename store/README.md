@@ -17,6 +17,19 @@ Prepare the following before submitting to Google Play:
 
 ## Build release bundle
 
+For GitHub Actions, add these secrets to the `android-release` environment:
+
+- `ANDROID_UPLOAD_KEYSTORE_BASE64` — base64-encoded Play upload keystore
+- `ANDROID_UPLOAD_STORE_PASSWORD`
+- `ANDROID_UPLOAD_KEY_ALIAS`
+- `ANDROID_UPLOAD_KEY_PASSWORD`
+
+Run **Build signed Android App Bundle** from `master`, then download the
+`signed-play-upload-aab` artifact and upload it to the Play internal testing
+track. Use the existing upload key if the app is already registered with Play.
+
+To build locally:
+
 1. Copy `android/key.properties.example` to `android/key.properties` and create an upload keystore.
 2. Release signing is wired in `android/app/build.gradle.kts` when `key.properties` exists.
 3. Run:

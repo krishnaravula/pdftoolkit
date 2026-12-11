@@ -13,8 +13,11 @@ import 'pdf_merge_normalizer.dart';
 import 'pdf_merge_page_size.dart';
 import 'pdf_stamp_embedder.dart';
 
-typedef PdfProgressCallback =
-    void Function(int current, int total, String message);
+typedef PdfProgressCallback = void Function(
+  int current,
+  int total,
+  String message,
+);
 
 class PdfService {
   static const maxMergeInputs = 50;
@@ -319,7 +322,7 @@ class PdfService {
         cancellationToken?.throwIfCancelled();
         onProgress?.call(i, imagePaths.length, 'Processing image ${i + 1}');
         final file = File(imagePaths[i]);
-        final rawBytes = await file.readAsBytes();
+        final rawBytes = await readImageFile(file);
         final prepared = await prepareImageForPdfInIsolate(
           rawBytes,
           jpegQuality: jpegQuality,

@@ -27,9 +27,13 @@ class FeatureScaffold extends StatelessWidget {
 }
 
 mixin PdfJobMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
+  final _jobScope = Object();
   bool _jobRunning = false;
 
   bool get isJobRunning => _jobRunning;
+
+  PdfJobProgress watchJobProgress() =>
+      ref.watch(pdfJobNotifierProvider(_jobScope));
 
   Future<void> runPdfJob({
     required PdfFeatureType feature,
@@ -40,7 +44,7 @@ mixin PdfJobMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     if (_jobRunning) return;
 
     setState(() => _jobRunning = true);
-    final notifier = ref.read(pdfJobNotifierProvider.notifier);
+    final notifier = ref.read(pdfJobNotifierProvider(_jobScope).notifier);
 
     try {
       final result = await notifier.execute((reporter) async {
@@ -71,19 +75,18 @@ mixin PdfJobMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
     } finally {
       if (mounted) {
         setState(() => _jobRunning = false);
-        ref.read(pdfJobNotifierProvider.notifier).reset();
+        notifier.reset();
       }
     }
   }
 
   void cancelJob() {
-    ref.read(pdfJobNotifierProvider.notifier).cancel();
+    ref.read(pdfJobNotifierProvider(_jobScope).notifier).cancel();
   }
 
   Future<List<String>> pickPdfFiles({bool allowMultiple = false}) async {
@@ -102,9 +105,7 @@ mixin PdfJobMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   }
 
   Future<List<String>> pickImages() async {
-    final files = await FilePicker.pickFiles(
-      type: FileType.image,
-    );
+    final files = await FilePicker.pickFiles(type: FileType.image);
     return files.map((file) => file.path).whereType<String>().toList();
   }
 
@@ -163,4 +164,3 @@ Future<String?> promptPassword(BuildContext context) async {
     ),
   );
 }
-

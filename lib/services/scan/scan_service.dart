@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:cunning_document_scanner/cunning_document_scanner.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../core/config/env.dart';
 import '../../core/errors/app_exception.dart';
+import '../../core/utils/image_processing.dart';
 
 abstract class ScanService {
   Future<List<String>> capturePages({int? maxPages});
@@ -26,6 +29,9 @@ class CunningDocumentScanService implements ScanService {
       throw const ScanException('Scan cancelled or no pages captured.');
     }
 
+    for (final path in pictures) {
+      await validateScanImageInIsolate(await readImageFile(File(path)));
+    }
     return pictures;
   }
 }

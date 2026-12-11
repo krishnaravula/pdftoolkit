@@ -28,7 +28,7 @@ class _RemovePasswordScreenState extends ConsumerState<RemovePasswordScreen>
 
   @override
   Widget build(BuildContext context) {
-    final progress = ref.watch(pdfJobNotifierProvider);
+    final progress = watchJobProgress();
 
     final isRunning = progress.status == PdfJobStatus.running || isJobRunning;
 

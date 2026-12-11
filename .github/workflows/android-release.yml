@@ -1,0 +1,84 @@
+name: Build signed Android App Bundle
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  app-bundle:
+    name: Build Play upload bundle
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: android-release
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.2'
+      - name: Install Android build toolchain
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/28.2.13676358" >> "$GITHUB_ENV"
+      - run: flutter pub get --enforce-lockfile
+      - name: Sign and build release bundle
+        shell: bash
+        env:
+          UPLOAD_KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          UPLOAD_STORE_PASSWORD: ${{ secrets.ANDROID_UPLOAD_STORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.ANDROID_UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.ANDROID_UPLOAD_KEY_PASSWORD }}
+        run: |
+          : "${UPLOAD_KEYSTORE_BASE64:?Set ANDROID_UPLOAD_KEYSTORE_BASE64 in the android-release environment}"
+          : "${UPLOAD_STORE_PASSWORD:?Set ANDROID_UPLOAD_STORE_PASSWORD in the android-release environment}"
+          : "${UPLOAD_KEY_ALIAS:?Set ANDROID_UPLOAD_KEY_ALIAS in the android-release environment}"
+          : "${UPLOAD_KEY_PASSWORD:?Set ANDROID_UPLOAD_KEY_PASSWORD in the android-release environment}"
+          umask 077
+          store_file="$RUNNER_TEMP/android-upload.jks"
+          trap 'rm -f -- "$store_file" android/key.properties' EXIT
+          printf '%s' "$UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$store_file"
+          # Use Java Properties escaping so passwords may contain backslashes or spaces.
+          python3 - "$store_file" <<'PY'
+          import os
+          import sys
+          from pathlib import Path
+
+          def escape(value):
+              encoded = value.encode("utf-16-be")
+              return "".join(
+                  "\\u" + encoded[i:i + 2].hex()
+                  for i in range(0, len(encoded), 2)
+              )
+
+          properties = {
+              "storeFile": sys.argv[1],
+              "storePassword": os.environ["UPLOAD_STORE_PASSWORD"],
+              "keyAlias": os.environ["UPLOAD_KEY_ALIAS"],
+              "keyPassword": os.environ["UPLOAD_KEY_PASSWORD"],
+          }
+          Path("android/key.properties").write_text(
+              "".join(f"{key}={escape(value)}\n" for key, value in properties.items()),
+              encoding="ascii",
+          )
+          PY
+          unset UPLOAD_KEYSTORE_BASE64 UPLOAD_STORE_PASSWORD UPLOAD_KEY_ALIAS UPLOAD_KEY_PASSWORD
+          flutter build appbundle --release --no-pub
+      - uses: actions/upload-artifact@v7
+        with:
+          name: signed-play-upload-aab
+          path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14

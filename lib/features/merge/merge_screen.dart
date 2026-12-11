@@ -38,7 +38,7 @@ class _MergeScreenState extends ConsumerState<MergeScreen> with PdfJobMixin {
 
   @override
   Widget build(BuildContext context) {
-    final progress = ref.watch(pdfJobNotifierProvider);
+    final progress = watchJobProgress();
     final isRunning = progress.status == PdfJobStatus.running || isJobRunning;
 
     return FeatureScaffold(

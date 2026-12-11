@@ -40,7 +40,7 @@ class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen>
 
   @override
   Widget build(BuildContext context) {
-    final progress = ref.watch(pdfJobNotifierProvider);
+    final progress = watchJobProgress();
 
     final isRunning = progress.status == PdfJobStatus.running || isJobRunning;
 
@@ -73,8 +73,7 @@ class _ImageToPdfScreenState extends ConsumerState<ImageToPdfScreen>
             Expanded(
               child: _imagePaths.isEmpty
                   ? const EmptyState(
-                      message:
-                          'Add images, then drag to reorder before creating the PDF.',
+                      message: 'Add images, then drag to reorder before creating the PDF.',
                       icon: Icons.image_outlined,
                     )
                   : ReorderableListView.builder(

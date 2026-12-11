@@ -406,9 +406,8 @@ class _SaveResultScreenState extends ConsumerState<SaveResultScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(userFriendlyError(e))));
       return;
     }
     if (!mounted) return;

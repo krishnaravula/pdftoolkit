@@ -6,27 +6,21 @@ import '../../core/errors/app_exception.dart';
 import '../../domain/entities/pdf_job.dart';
 
 class PdfJobRunner {
-  final PdfCancellationToken _cancellationToken = PdfCancellationToken();
-
-  void cancel() => _cancellationToken.cancel();
-
-  void reset() => _cancellationToken.reset();
-
   Future<T> run<T>({
     required StreamController<PdfJobProgress> progress,
     required Future<T> Function(PdfProgressReporter reporter) task,
+    required PdfCancellationToken cancellationToken,
   }) async {
-    _cancellationToken.reset();
     progress.add(const PdfJobProgress(status: PdfJobStatus.running));
 
     final reporter = PdfProgressReporter(
       progress: progress,
-      cancellationToken: _cancellationToken,
+      cancellationToken: cancellationToken,
     );
 
     try {
       final result = await task(reporter);
-      _cancellationToken.throwIfCancelled();
+      cancellationToken.throwIfCancelled();
       progress.add(
         PdfJobProgress(status: PdfJobStatus.success, message: 'Complete'),
       );
@@ -80,5 +74,8 @@ class PdfProgressReporter {
   }
 }
 
-typedef PdfProgressCallback =
-    void Function(int current, int total, String message);
+typedef PdfProgressCallback = void Function(
+  int current,
+  int total,
+  String message,
+);

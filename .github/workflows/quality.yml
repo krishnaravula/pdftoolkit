@@ -24,10 +24,10 @@ jobs:
           flutter-version: '3.50.2'
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - name: Report Dart formatting
-        run: dart format --output=none lib test integration_test
+      - name: Check Dart formatting
+        run: dart format --output=none --set-exit-if-changed lib test integration_test
       - name: Analyze Flutter code
-        run: flutter analyze --no-pub --no-fatal-warnings --no-fatal-infos
+        run: flutter analyze --no-pub --no-fatal-infos
       - name: Install PDFium for Linux tests
         run: |
           mkdir -p "$FLUTTER_ROOT/bin/cache/artifacts/engine/linux-x64/lib"
