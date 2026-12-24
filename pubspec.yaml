@@ -10,7 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.5.0
-  go_router: ^18.2.0
+  go_router: ^18.2.1
   pdfrx: ^3.5.0
   pdfium_dart: ^0.4.4
   ffi: ^2.2.0
