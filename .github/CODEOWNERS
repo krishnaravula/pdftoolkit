@@ -1,6 +1,7 @@
-# Default reviewer for every change.
+# The master ruleset should require one approving review and code-owner review.
+# The repository owner cannot approve their own pull request.
 * @krishnaravula
-
-# Keep CI and security policy changes visible to the repository owner.
-/.github/ @krishnaravula
-/SECURITY.md @krishnaravula
+.github/ @krishnaravula
+android/ @krishnaravula
+lib/ @krishnaravula
+test/ @krishnaravula

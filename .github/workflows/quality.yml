@@ -18,8 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
-      - uses: subosito/flutter-action@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: subosito/flutter-action@835556bdbcaad4a6dc140fd68af2662b10a53df4 # v2
         with:
           flutter-version: '3.50.2'
           cache: true
@@ -32,5 +32,21 @@ jobs:
         run: |
           mkdir -p "$FLUTTER_ROOT/bin/cache/artifacts/engine/linux-x64/lib"
           curl --fail --silent --show-error --location 'https://github.com/bblanchon/pdfium-binaries/releases/download/chromium%2F7811/pdfium-linux-x64.tgz' | tar -xz -C "$FLUTTER_ROOT/bin/cache/artifacts/engine/linux-x64" lib/libpdfium.so
-      - name: Run unit and widget tests
-        run: flutter test --no-pub test
+      - name: Run unit and widget tests with coverage
+        run: flutter test --no-pub --coverage test
+      - name: Enforce minimum line coverage
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          covered = total = 0
+          for line in Path('coverage/lcov.info').read_text().splitlines():
+              if line.startswith('LF:'):
+                  total += int(line[3:])
+              elif line.startswith('LH:'):
+                  covered += int(line[3:])
+          ratio = covered / total if total else 0
+          print(f'Line coverage: {covered}/{total} ({ratio:.1%})')
+          if ratio < 0.30:
+              raise SystemExit('Line coverage must remain at or above 30%.')
+          PY

@@ -120,5 +120,6 @@ dependencies {
     // exporting PDFs to a user-picked tree URI. Declared explicitly because it
     // is no longer provided transitively by plugins.
     implementation("androidx.documentfile:documentfile:1.1.0")
+    testImplementation("junit:junit:4.13.2")
 }
 

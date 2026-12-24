@@ -207,9 +207,19 @@ class MainActivity : FlutterActivity() {
         val safeName = sanitizePdfName(displayName)
         val destination = resolveUniqueFile(openedDir, safeName)
         try {
+            PdfImportValidator.validateDeclaredSize(querySize(uri))
             contentResolver.openInputStream(uri).use { input ->
                 requireNotNull(input) { "The selected PDF cannot be read." }
-                destination.outputStream().use { output -> input.copyTo(output, 64 * 1024) }
+                destination.outputStream().use { output ->
+                    val buffer = ByteArray(64 * 1024)
+                    var totalBytes = 0L
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        totalBytes = PdfImportValidator.validateNextChunk(totalBytes, read)
+                        output.write(buffer, 0, read)
+                    }
+                }
             }
             check(hasPdfHeader(destination)) { "The selected file is not a valid PDF." }
             return destination.absolutePath
@@ -235,6 +245,27 @@ class MainActivity : FlutterActivity() {
             }
         } catch (_: Exception) {
             uri.lastPathSegment
+        }
+    }
+
+    private fun querySize(uri: Uri): Long? {
+        if (uri.scheme == ContentResolver.SCHEME_FILE) {
+            return uri.path?.let { File(it).length() }
+        }
+        return try {
+            contentResolver.query(
+                uri,
+                arrayOf(OpenableColumns.SIZE),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                if (!cursor.moveToFirst()) return@use null
+                val index = cursor.getColumnIndex(OpenableColumns.SIZE)
+                if (index >= 0 && !cursor.isNull(index)) cursor.getLong(index) else null
+            }
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -401,12 +432,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun sanitizePdfName(fileName: String): String {
-        val cleaned = fileName
-            .replace(Regex("[\\\\/:*?\"<>|\\u0000-\\u001F]"), "_")
-            .trim()
-            .take(180)
-            .ifBlank { "document" }
-        return if (cleaned.lowercase().endsWith(".pdf")) cleaned else "$cleaned.pdf"
+        return PdfNamePolicy.sanitize(fileName)
     }
 
     private fun resolveUniqueFile(directory: File, fileName: String): File {

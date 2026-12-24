@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -403,13 +403,17 @@ class _OptionSheet<T> extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             child: Text(title, style: Theme.of(context).textTheme.titleMedium),
           ),
-          for (final (value, label) in options)
-            RadioListTile<T>(
-              title: Text(label),
-              value: value,
-              groupValue: selected,
-              onChanged: (v) => Navigator.pop(context, v),
+          RadioGroup<T>(
+            groupValue: selected,
+            onChanged: (value) => Navigator.pop(context, value),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (value, label) in options)
+                  RadioListTile<T>(title: Text(label), value: value),
+              ],
             ),
+          ),
         ],
       ),
     );

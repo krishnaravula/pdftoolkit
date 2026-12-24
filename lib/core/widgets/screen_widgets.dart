@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Shared screen title matching Material headlineMedium.
 class ScreenTitle extends StatelessWidget {

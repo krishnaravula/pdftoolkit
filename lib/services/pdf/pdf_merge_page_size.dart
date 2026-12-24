@@ -2,6 +2,7 @@
 ///
 /// Kept deliberately small and extensible so that additional strategies (custom
 /// sizes, fit-to-largest, etc.) can be added without touching the merge engine.
+library;
 
 /// How merged pages should be sized.
 enum MergePageSizeMode {
