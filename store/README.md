@@ -28,6 +28,35 @@ Run **Build signed Android App Bundle** from `master`, then download the
 `signed-play-upload-aab` artifact and upload it to the Play internal testing
 track. Use the existing upload key if the app is already registered with Play.
 
+## Automated Play publishing
+
+The `Publish Android release to Google Play` workflow publishes to the **Internal
+testing** track when a version tag is pushed. It can also be started manually
+with the `internal` or `alpha` track selected. Production publishing is
+intentionally not enabled until Play grants production access.
+
+Configure these secrets in the repository's `android-release` environment:
+
+- `PLAY_SERVICE_ACCOUNT_JSON` — the JSON key for a Google Play service account
+  with release permissions for this app;
+- the four existing `ANDROID_UPLOAD_*` signing secrets listed above.
+
+To publish a new version:
+
+1. Update `version:` in `pubspec.yaml`, including a new version code, for
+   example `1.0.1+6`.
+2. Commit and merge the change to `master`.
+3. Push a matching tag, for example `v1.0.1`.
+
+The workflow rejects a tag whose version does not match `pubspec.yaml` and
+uploads the resulting signed AAB to Internal testing. Use the workflow's manual
+`alpha` option for the closed-testing track.
+
+The service account must first have the Google Play Android Developer API
+enabled and be invited under Play Console **Users and permissions** with only
+the app-level release permissions required for this app. Do not commit its JSON
+key to the repository.
+
 To build locally:
 
 1. Copy `android/key.properties.example` to `android/key.properties` and create an upload keystore.
