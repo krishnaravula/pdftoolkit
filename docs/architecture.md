@@ -269,4 +269,5 @@ cold start and a new intent delivered while the activity is already running.
   `store/app_icon_foreground_v2.png` with `dart run flutter_launcher_icons`.
 - `build/`, `.dart_tool/`, signing files, and keystores are local artifacts and
   must remain untracked.
-- Release identity comes from `version:` in `pubspec.yaml`.
+- The version name comes from `pubspec.yaml`. Play publishing overrides the
+  Android version code with the publish workflow's run number plus five.

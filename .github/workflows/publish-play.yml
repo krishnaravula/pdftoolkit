@@ -35,7 +35,7 @@ permissions:
   attestations: write
 
 concurrency:
-  group: play-release-${{ github.ref }}
+  group: play-release
   cancel-in-progress: false
 
 jobs:
@@ -124,10 +124,7 @@ jobs:
           unset UPLOAD_KEYSTORE_BASE64 UPLOAD_STORE_PASSWORD UPLOAD_KEY_ALIAS UPLOAD_KEY_PASSWORD
 
       - name: Build signed Android App Bundle
-        run: |
-          # Flutter must regenerate the plugin registrant in release mode.
-          flutter build appbundle --release
-          git diff --exit-code -- pubspec.lock
+        run: bash .github/scripts/build-play-bundle.sh
 
       - name: Generate CycloneDX SBOM
         uses: anchore/sbom-action@43a17d6e7add2b5535efe4dcae9952337c479a93 # v0.20.11

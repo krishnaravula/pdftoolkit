@@ -24,9 +24,10 @@ For GitHub Actions, add these secrets to the `android-release` environment:
 - `ANDROID_UPLOAD_KEY_ALIAS`
 - `ANDROID_UPLOAD_KEY_PASSWORD`
 
-Run **Build signed Android App Bundle** from `master`, then download the
-`signed-play-upload-aab` artifact and upload it to the Play internal testing
-track. Use the existing upload key if the app is already registered with Play.
+**Build signed Android App Bundle** creates the `signed-play-upload-aab`
+artifact with the version code in `pubspec.yaml`. Use the existing upload key
+for an app already registered with Play. For uploads, use the publishing
+workflow below to keep version codes in sequence.
 
 ## Automated Play publishing
 
@@ -41,10 +42,20 @@ Configure these secrets in the repository's `android-release` environment:
   with release permissions for this app;
 - the four existing `ANDROID_UPLOAD_*` signing secrets listed above.
 
-To publish a new version:
+To publish another internal build, start a **new run** of **Publish Android
+release to Google Play** from `master` and select `internal`. Each new run
+uses the workflow run number plus 5 as the Android version code, reserving
+codes 1–5 for earlier releases. The run summary shows the code. A GitHub
+re-run keeps the same number. If Play already used it, start a new run.
 
-1. Update `version:` in `pubspec.yaml`, including a new version code, for
-   example `1.0.1+6`.
+Manual and tag publishes share this counter. If you upload outside this
+workflow or recreate the workflow, check the highest code in Play Console
+and raise the offset in `.github/scripts/build-play-bundle.sh` if needed.
+
+To change the displayed version and publish by tag:
+
+1. Update `version:` in `pubspec.yaml`, for example `1.0.1+6`. Play publishing
+   overrides the number after `+` without changing the displayed version.
 2. Commit and merge the change to `master`.
 3. Push a matching tag, for example `v1.0.1`.
 
@@ -93,7 +104,8 @@ dart run flutter_launcher_icons
 flutter build appbundle --release
 ```
 
-4. Upload `build/app/outputs/bundle/release/app-release.aab` to an **internal testing** track first.
+4. Before a manual upload, verify the bundle's version code is higher than
+   all codes in Play Console and coordinate the next automated code as above.
 5. Verify on a physical device before promoting to production.
 
 ## Pre-submit checklist

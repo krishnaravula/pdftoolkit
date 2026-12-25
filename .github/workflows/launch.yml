@@ -42,9 +42,7 @@ jobs:
           printf 'storeFile=%s\nstorePassword=disposable\nkeyPassword=disposable\nkeyAlias=build\n' "$RUNNER_TEMP/build.jks" > android/key.properties
       # Test a standalone bundle before an APK build can refresh the plugin registrant.
       - name: Validate release app bundle with disposable signing
-        run: |
-          flutter build appbundle --release
-          git diff --exit-code -- pubspec.lock
+        run: bash .github/scripts/build-play-bundle.sh
       - run: flutter build apk --release
       - name: Generate CycloneDX SBOM
         uses: anchore/sbom-action@43a17d6e7add2b5535efe4dcae9952337c479a93 # v0.20.11
