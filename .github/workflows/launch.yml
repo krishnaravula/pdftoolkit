@@ -95,9 +95,9 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          # Use the Flutter driver to collect the on-device test results without DDS.
+          # Run integration_test directly on the device; this avoids the separate
+          # flutter_driver VM-service connection that is flaky on hosted emulators.
           script: >-
-            timeout 15m flutter drive --no-pub --no-dds --timeout=180 -d emulator-5554
-            --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart
+            timeout 15m flutter test --no-pub -d emulator-5554 integration_test/app_test.dart
             || { result=$?; adb logcat -d -b crash; exit "$result"; }
 
