@@ -40,10 +40,12 @@ jobs:
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/build.jks" -storepass disposable -keypass disposable -alias build -keyalg RSA -keysize 2048 -validity 7 -dname CN=Temporary
           printf 'storeFile=%s\nstorePassword=disposable\nkeyPassword=disposable\nkeyAlias=build\n' "$RUNNER_TEMP/build.jks" > android/key.properties
-      # Let Flutter regenerate the Android 16 release registrant without dev-only plugins.
-      - run: flutter build apk --release
+      # Test a standalone bundle before an APK build can refresh the plugin registrant.
       - name: Validate release app bundle with disposable signing
-        run: flutter build appbundle --release --no-pub
+        run: |
+          flutter build appbundle --release
+          git diff --exit-code -- pubspec.lock
+      - run: flutter build apk --release
       - name: Generate CycloneDX SBOM
         uses: anchore/sbom-action@43a17d6e7add2b5535efe4dcae9952337c479a93 # v0.20.11
         with:
