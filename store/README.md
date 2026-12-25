@@ -100,13 +100,22 @@ To build locally:
 
 ```bash
 flutter pub get
-dart run flutter_launcher_icons
 flutter build appbundle --release
 ```
 
 4. Before a manual upload, verify the bundle's version code is higher than
    all codes in Play Console and coordinate the next automated code as above.
 5. Verify on a physical device before promoting to production.
+
+## Regenerating launcher icons
+
+Launcher icons are checked in. Run this from the repository root only when
+the source artwork changes. The isolated generator uses the original image
+encoder to reproduce the checked-in PNGs. The app uses its own newer encoder.
+
+```bash
+dart run -P flutter_launcher_icons:0.14.4 -P image:4.13.1 -e "import 'package:flutter_launcher_icons/main.dart' as icons; Future<void> main() => icons.createIconsFromArguments([]);"
+```
 
 ## Pre-submit checklist
 

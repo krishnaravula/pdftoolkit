@@ -266,7 +266,8 @@ cold start and a new intent delivered while the activity is already running.
 
 - `app_database.g.dart` is generated and committed.
 - Launcher PNG/XML resources are generated from `store/app_icon_v2.png` and
-  `store/app_icon_foreground_v2.png` with `dart run flutter_launcher_icons`.
+  `store/app_icon_foreground_v2.png` using the [icon regeneration command](../store/README.md#regenerating-launcher-icons).
+  The generator runs separately because its `cli_util` constraint conflicts with JNI tooling.
 - `build/`, `.dart_tool/`, signing files, and keystores are local artifacts and
   must remain untracked.
 - The version name comes from `pubspec.yaml`. Play publishing overrides the

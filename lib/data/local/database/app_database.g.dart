@@ -862,7 +862,16 @@ class $$RecentFilesTableTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<$RecentFilesTable, RecentFile>(table),
+                  BaseReferences<_$AppDatabase, $RecentFilesTable, RecentFile>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
