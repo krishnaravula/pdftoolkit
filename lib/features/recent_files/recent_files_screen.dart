@@ -1,5 +1,5 @@
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -318,13 +318,20 @@ class _RecentFilesScreenState extends ConsumerState<RecentFilesScreen> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),
-            for (final option in RecentFilesSort.values)
-              RadioListTile<RecentFilesSort>(
-                title: Text(option.label),
-                value: option,
-                groupValue: _sort,
-                onChanged: (value) => Navigator.pop(context, value),
+            RadioGroup<RecentFilesSort>(
+              groupValue: _sort,
+              onChanged: (value) => Navigator.pop(context, value),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final option in RecentFilesSort.values)
+                    RadioListTile<RecentFilesSort>(
+                      title: Text(option.label),
+                      value: option,
+                    ),
+                ],
               ),
+            ),
           ],
         ),
       ),

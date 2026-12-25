@@ -50,12 +50,36 @@ To publish a new version:
 
 The workflow rejects a tag whose version does not match `pubspec.yaml` and
 uploads the resulting signed AAB to Internal testing. Use the workflow's manual
-`alpha` option for the closed-testing track.
+`alpha` option for the closed-testing track. The `user_fraction` input supports
+a staged rollout on tracks where Google Play permits it; `halted` stops a
+started rollout. Production remains intentionally disabled until Google grants
+production access for this application.
 
 The service account must first have the Google Play Android Developer API
 enabled and be invited under Play Console **Users and permissions** with only
 the app-level release permissions required for this app. Do not commit its JSON
 key to the repository.
+
+## Release security controls
+
+- GitHub Actions are pinned to immutable commit SHAs.
+- Release and launch artifacts include a CycloneDX SBOM and build-provenance
+  attestation.
+- OSV dependency scanning runs on pull requests and on the default branch.
+- Pull requests are expected to have one independent approval and CODEOWNERS
+  review before merging.
+- The quality workflow enforces a 30% minimum line-coverage gate. The current
+  local baseline is above that threshold.
+
+## Runtime resource and data protection
+
+The app enforces centralized limits for imported PDF bytes, aggregate input
+bytes, page counts, image count/size/pixels, rendered pixels, and signature
+size. App-private database contents use a key held by Android secure storage,
+and reusable signatures are encrypted with AES-GCM before being written to
+disk. Existing unencrypted databases/signatures are migrated on first access;
+the database migration keeps a temporary local backup until verification
+completes.
 
 To build locally:
 

@@ -22,9 +22,17 @@ on:
         options:
           - completed
           - draft
+          - halted
+      user_fraction:
+        description: Optional staged rollout fraction for a supported track
+        required: false
+        default: ''
+        type: string
 
 permissions:
   contents: read
+  id-token: write
+  attestations: write
 
 concurrency:
   group: play-release-${{ github.ref }}
@@ -118,6 +126,28 @@ jobs:
       - name: Build signed Android App Bundle
         run: flutter build appbundle --release --no-pub
 
+      - name: Generate CycloneDX SBOM
+        uses: anchore/sbom-action@43a17d6e7add2b5535efe4dcae9952337c479a93 # v0.20.11
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+
+      - name: Attest AAB provenance
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2.4.0
+        with:
+          subject-path: build/app/outputs/bundle/release/app-release.aab
+
+      - name: Archive AAB and SBOM
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: signed-play-upload-${{ github.run_number }}
+          path: |
+            build/app/outputs/bundle/release/app-release.aab
+            sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload to Google Play
         uses: r0adkll/upload-google-play@eb49699984a39f23558439581660aa6f088acfd6 # v1
         with:
@@ -126,4 +156,5 @@ jobs:
           releaseFiles: build/app/outputs/bundle/release/app-release.aab
           tracks: ${{ inputs.track || 'internal' }}
           status: ${{ inputs.release_status || 'completed' }}
+          userFraction: ${{ inputs.user_fraction || '' }}
           releaseName: ${{ github.ref_name }}

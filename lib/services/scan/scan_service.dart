@@ -21,11 +21,12 @@ class CunningDocumentScanService implements ScanService {
       );
     }
 
-    final pictures = await CunningDocumentScanner.getPictures(
+    final result = await CunningDocumentScanner.scanDocuments(
       noOfPages: maxPages ?? Env.scanMaxPages,
     );
 
-    if (pictures == null || pictures.isEmpty) {
+    final pictures = result?.images ?? const <String>[];
+    if (pictures.isEmpty) {
       throw const ScanException('Scan cancelled or no pages captured.');
     }
 

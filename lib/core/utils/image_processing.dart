@@ -6,9 +6,10 @@ import 'package:image/image.dart' as img;
 
 import '../../domain/entities/scan_page.dart';
 import '../errors/app_exception.dart';
+import '../config/resource_limits.dart';
 
-const maxImageInputBytes = 24 * 1024 * 1024;
-const maxImageInputPixels = 16 * 1000 * 1000;
+const maxImageInputBytes = ResourceLimits.maxImageInputBytes;
+const maxImageInputPixels = ResourceLimits.maxImageInputPixels;
 
 Future<Uint8List> readImageFile(File file) => readImageBytes(file.openRead());
 

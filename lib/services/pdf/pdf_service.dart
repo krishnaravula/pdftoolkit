@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../core/errors/app_exception.dart';
+import '../../core/config/resource_limits.dart';
 import '../../core/pdf/pdfrx_initializer.dart';
 import '../../core/utils/file_utils.dart';
 import '../../core/utils/image_processing.dart';
@@ -20,7 +21,7 @@ typedef PdfProgressCallback = void Function(
 );
 
 class PdfService {
-  static const maxMergeInputs = 50;
+  static const maxMergeInputs = ResourceLimits.maxMergeInputs;
   static const maxCompressPages = 150;
 
   Future<String> mergePdfs(
@@ -40,12 +41,24 @@ class PdfService {
     PdfDocument? outputDoc;
     final sourceDocs = <PdfDocument>[];
     try {
+      var totalBytes = 0;
+      var totalPages = 0;
       onProgress?.call(0, inputPaths.length + 1, 'Merging files…');
       outputDoc = await PdfDocument.createNew(sourceName: outputPath);
 
       for (final path in inputPaths) {
         cancellationToken?.throwIfCancelled();
-        sourceDocs.add(await _openFile(path));
+        totalBytes += await _validatePdfFile(path);
+        ResourceLimits.checkAggregatePdfSize(totalBytes);
+        final document = await _openValidatedPdf(path);
+        totalPages += document.pages.length;
+        if (totalPages > ResourceLimits.maxMergePages) {
+          await document.dispose();
+          throw const PdfProcessingException(
+            'Too many pages to merge at once (max 500).',
+          );
+        }
+        sourceDocs.add(document);
       }
       cancellationToken?.throwIfCancelled();
 
@@ -106,9 +119,10 @@ class PdfService {
     PdfCancellationToken? cancellationToken,
   }) async {
     await PdfrxInitializer.ensureInitialized();
-    final doc = await _openFile(inputPath);
+    final doc = await _openValidatedPdf(inputPath);
     try {
       final totalPages = doc.pages.length;
+      ResourceLimits.checkPdfPages(totalPages);
       if (mode == SplitMode.everyNPages && pagesPerFile < 1) {
         throw const PdfProcessingException(
           'Pages per file must be greater than zero.',
@@ -214,13 +228,21 @@ class PdfService {
     PdfCancellationToken? cancellationToken,
   }) async {
     await PdfrxInitializer.ensureInitialized();
+    if (operations.length > ResourceLimits.maxOrganizePages) {
+      throw const PdfProcessingException(
+        'Too many output pages to organize at once (max 500).',
+      );
+    }
     final sourceDocs = <String, PdfDocument>{};
     PdfDocument? outputDoc;
     try {
       final sourcePaths = operations.map((operation) => operation.sourcePath);
+      var totalBytes = 0;
       for (final sourcePath in sourcePaths.toSet()) {
         cancellationToken?.throwIfCancelled();
-        sourceDocs[sourcePath] = await _openFile(sourcePath);
+        totalBytes += await _validatePdfFile(sourcePath);
+        ResourceLimits.checkAggregatePdfSize(totalBytes);
+        sourceDocs[sourcePath] = await _openValidatedPdf(sourcePath);
       }
 
       onProgress?.call(0, operations.length + 1, 'Applying page changes…');
@@ -279,6 +301,7 @@ class PdfService {
     PdfDocument? doc;
     try {
       cancellationToken?.throwIfCancelled();
+      await _validatePdfFile(inputPath);
       String? nextPassword = password;
       doc = await PdfDocument.openFile(
         inputPath,
@@ -288,6 +311,7 @@ class PdfService {
           return attempt;
         },
       );
+      ResourceLimits.checkPdfPages(doc.pages.length);
       await _writeDocument(
         doc,
         outputPath,
@@ -314,9 +338,23 @@ class PdfService {
     PdfCancellationToken? cancellationToken,
   }) async {
     await PdfrxInitializer.ensureInitialized();
+    if (imagePaths.length > ResourceLimits.maxImageInputs) {
+      throw PdfProcessingException(
+        'Too many images to convert at once (max ${ResourceLimits.maxImageInputs}).',
+      );
+    }
     PdfDocument? doc;
     final pageDocs = <PdfDocument>[];
     try {
+      var totalBytes = 0;
+      for (final path in imagePaths) {
+        final file = File(path);
+        if (!file.existsSync()) {
+          throw FileAccessException('Image not found: ${file.path}');
+        }
+        totalBytes += await file.length();
+        ResourceLimits.checkAggregateImageSize(totalBytes);
+      }
       final pages = <PdfPage>[];
       for (var i = 0; i < imagePaths.length; i++) {
         cancellationToken?.throwIfCancelled();
@@ -364,7 +402,7 @@ class PdfService {
     PdfCancellationToken? cancellationToken,
   }) async {
     await PdfrxInitializer.ensureInitialized();
-    final doc = await _openFile(inputPath);
+    final doc = await _openValidatedPdf(inputPath);
     PdfDocument? outputDoc;
     // Source documents for each rendered page must stay alive until after the
     // output is encoded, because encodePdf() -> assemble() re-imports pages from
@@ -390,6 +428,10 @@ class PdfService {
         await Future<void>.delayed(Duration.zero);
 
         final page = doc.pages[i];
+        ResourceLimits.checkRenderPixels(
+          page.width * scale,
+          page.height * scale,
+        );
         final rendered = await page.render(
           fullWidth: page.width * scale,
           fullHeight: page.height * scale,
@@ -452,11 +494,12 @@ class PdfService {
     await PdfrxInitializer.ensureInitialized();
     PdfDocument? doc;
     try {
-      doc = await _openFile(pdfPath);
+      doc = await _openValidatedPdf(pdfPath);
       if (doc.pages.isEmpty) return null;
 
       final page = doc.pages.first;
       final scale = dpi / 72.0;
+      ResourceLimits.checkRenderPixels(page.width * scale, page.height * scale);
       final rendered = await page.render(
         fullWidth: page.width * scale,
         fullHeight: page.height * scale,
@@ -475,7 +518,7 @@ class PdfService {
 
   Future<int> pageCount(String inputPath) async {
     await PdfrxInitializer.ensureInitialized();
-    final doc = await _openFile(inputPath);
+    final doc = await _openValidatedPdf(inputPath);
     try {
       return doc.pages.length;
     } finally {
@@ -485,7 +528,7 @@ class PdfService {
 
   Future<int> digitalSignatureCount(String inputPath) async {
     await PdfrxInitializer.ensureInitialized();
-    final doc = await _openFile(inputPath);
+    final doc = await _openValidatedPdf(inputPath);
     try {
       return await pdfDigitalSignatureCount(doc);
     } finally {
@@ -502,10 +545,17 @@ class PdfService {
   }) async {
     await PdfrxInitializer.ensureInitialized();
     cancellationToken?.throwIfCancelled();
-    final doc = await _openFile(inputPath);
+    final doc = await _openValidatedPdf(inputPath);
     try {
+      var totalStampBytes = 0;
       for (var i = 0; i < placements.length; i++) {
         cancellationToken?.throwIfCancelled();
+        totalStampBytes += placements[i].pngBytes.length;
+        if (totalStampBytes > ResourceLimits.maxSignatureBytes) {
+          throw const PdfProcessingException(
+            'The signature images are too large to process safely.',
+          );
+        }
         onProgress?.call(i, placements.length + 1, 'Adding mark ${i + 1}');
         await embedPdfStamp(document: doc, placement: placements[i]);
       }
@@ -519,6 +569,28 @@ class PdfService {
       return outputPath;
     } finally {
       await doc.dispose();
+    }
+  }
+
+  Future<int> _validatePdfFile(String path) async {
+    final file = File(path);
+    if (!file.existsSync()) {
+      throw FileAccessException('PDF not found: $path');
+    }
+    final size = await file.length();
+    ResourceLimits.checkPdfSize(size);
+    return size;
+  }
+
+  Future<PdfDocument> _openValidatedPdf(String path) async {
+    await _validatePdfFile(path);
+    final document = await _openFile(path);
+    try {
+      ResourceLimits.checkPdfPages(document.pages.length);
+      return document;
+    } catch (_) {
+      await document.dispose();
+      rethrow;
     }
   }
 
