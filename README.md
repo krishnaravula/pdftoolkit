@@ -188,6 +188,9 @@ Store submission, prefer:
 flutter build appbundle --release
 ```
 
+Keep the default pub step for a standalone release build. Flutter uses it to
+regenerate Android plugin registration without test-only plugins.
+
 See [store/README.md](store/README.md) for release assets and
 [store/play_listing.md](store/play_listing.md) for listing copy.
 
