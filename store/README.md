@@ -100,7 +100,7 @@ To build locally:
 
 ```bash
 flutter pub get
-dart run flutter_launcher_icons
+dart run -P flutter_launcher_icons:0.14.4 flutter_launcher_icons
 flutter build appbundle --release
 ```
 
