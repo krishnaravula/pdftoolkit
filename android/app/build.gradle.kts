@@ -1,7 +1,6 @@
 import java.io.FileInputStream
 import java.util.Base64
 import java.util.Properties
-import com.flutter.gradle.tasks.FlutterTask
 
 plugins {
     id("com.android.application")
@@ -34,7 +33,7 @@ val releaseBuildRequested = gradle.startParameter.taskNames.any {
 
 android {
     namespace = "com.pdftoolkit.pdf_tool"
-    // permission_handler_android requires API 37 to compile. Runtime stays on API 36.
+    // permission_handler_android requires API 37 to compile.
     compileSdk = 37
     // Pin the NDK required by pdfium_dart's Android native asset build.
     ndkVersion = "28.2.13676358"
@@ -46,7 +45,7 @@ android {
 
     defaultConfig {
         applicationId = "com.pdftoolkit.pdf_tool"
-        minSdk = 36
+        minSdk = 30
         targetSdk = 36
         // versionCode / versionName are sourced from pubspec.yaml (e.g. 1.0.0+2).
         versionCode = flutter.versionCode
@@ -93,15 +92,6 @@ android {
                 )
             }
         }
-    }
-}
-
-// NDK 28.2 ships Android native sysroot libraries through API 35. Keep the
-// app itself at API 36, but compile Flutter native assets against that highest
-// available sysroot so pdfium_dart can link on Android 16 builds.
-gradle.projectsEvaluated {
-    tasks.withType<FlutterTask>().configureEach {
-        minSdkVersion = minOf(minSdkVersion ?: 35, 35)
     }
 }
 
