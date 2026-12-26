@@ -121,7 +121,7 @@ dart run -P flutter_launcher_icons:0.14.4 -P image:4.13.1 -e "import 'package:fl
 
 - [ ] Privacy policy hosted and `Env.privacyPolicyUrl` updated
 - [ ] Upload keystore created and `android/key.properties` configured (back up keystore safely)
-- [ ] Release AAB tested on at least one physical Android 16+ device
+- [ ] Release AAB tested on Android 11 and on at least one physical Android 16+ device
 - [ ] Play Console Data safety form completed (on-device files only for default build)
 - [ ] Content rating (IARC) questionnaire completed
 - [ ] Store listing text pasted from `play_listing.md`

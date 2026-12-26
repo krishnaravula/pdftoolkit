@@ -65,7 +65,16 @@ jobs:
           subject-path: build/app/outputs/flutter-apk/app-release.apk
 
   android-integration:
-    name: Android integration tests
+    name: ${{ matrix.check_name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Preserve the existing check name for branch protection.
+          - api: 36
+            check_name: Android integration tests
+          - api: 30
+            check_name: Android 11 integration tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -91,7 +100,7 @@ jobs:
       - name: Run device integration tests
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: 36
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           disable-animations: true

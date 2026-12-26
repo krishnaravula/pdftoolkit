@@ -3,7 +3,7 @@
 Copy the sections below into Google Play Console. Character limits are noted for each field.
 
 **Version:** 1.0.0  
-**Min Android:** 16 (API 36)
+**Min Android:** 11 (API 30)
 **Last updated:** December 2026
 
 ---
@@ -111,7 +111,7 @@ WHY OFFLINE MATTERS
 
 • No account required
 • No cloud uploads for core PDF processing
-• Works on Android 16 and later
+• Works on Android 11 and later
 • Ideal for sensitive documents and spotty connections
 
 ━━━━━━━━━━━━━━━━━━━━
