@@ -6,6 +6,24 @@ void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('pdf_toolkit/android');
 
+  test('app info uses the existing Android channel contract', () async {
+    final messenger = binding.defaultBinaryMessenger;
+    final calls = <MethodCall>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      return null;
+    });
+    final service = AndroidIntegrationService(isAndroid: true);
+    addTearDown(service.dispose);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    await service.openDefaultPdfSettings();
+
+    expect(calls, hasLength(1));
+    expect(calls.single.method, 'openDefaultPdfSettings');
+    expect(calls.single.arguments, isNull);
+  });
+
   test('cold and warm imports keep the same key across cache copies', () async {
     const readingKey = 'android-uri:document';
     final messenger = binding.defaultBinaryMessenger;

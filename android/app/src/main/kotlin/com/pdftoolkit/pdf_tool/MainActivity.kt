@@ -296,15 +296,8 @@ class MainActivity : FlutterActivity() {
     private fun openDefaultPdfSettings(result: MethodChannel.Result) {
         val packageUri = Uri.parse("package:$packageName")
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                try {
-                    startActivity(Intent(Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, packageUri))
-                } catch (_: Exception) {
-                    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri))
-                }
-            } else {
-                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri))
-            }
+            // App links settings manage web domains, not PDF file associations.
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri))
             result.success(null)
         } catch (e: Exception) {
             result.error("settings_unavailable", e.message, null)

@@ -11,6 +11,7 @@ import '../../core/di/providers.dart';
 import '../../core/widgets/screen_widgets.dart';
 import '../../data/local/app_preferences.dart';
 import '../../domain/entities/app_settings.dart';
+import 'default_pdf_viewer_tile.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -91,7 +92,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Android default-app settings could not be opened.'),
+          content: Text('Android app info could not be opened.'),
         ),
       );
     }
@@ -210,15 +211,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _showSaveLocationPicker(prefs),
               ),
-              ListTile(
-                leading: const Icon(Icons.picture_as_pdf_outlined),
-                title: const Text('Open PDFs by default'),
-                subtitle: const Text(
-                  'In Android Files, open a PDF, choose PDF Tools, and tap Always. Manage the choice here.',
-                ),
-                trailing: const Icon(Icons.open_in_new),
-                onTap: _openDefaultPdfSettings,
-              ),
+              DefaultPdfViewerTile(onOpenAppInfo: _openDefaultPdfSettings),
               SwitchListTile(
                 title: const Text('Confirm before deleting files'),
                 subtitle: const Text(

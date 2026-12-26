@@ -30,6 +30,7 @@ class AndroidIntegrationService {
     return _readPdf(await _channel.invokeMethod<Object>('consumeInitialPdf'));
   }
 
+  /// Opens PDF Tools app info; Android controls file-type defaults separately.
   Future<void> openDefaultPdfSettings() async {
     if (!_isAndroid) return;
     await _channel.invokeMethod<void>('openDefaultPdfSettings');

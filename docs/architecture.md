@@ -162,7 +162,7 @@ Do not point recent-file entries at cache or external input locations.
 | Direction | Method | Meaning |
 | --- | --- | --- |
 | Dart -> Kotlin | `consumeInitialPdf` | Return the cold-start PDF import, if present |
-| Dart -> Kotlin | `openDefaultPdfSettings` | Open Android default-app settings |
+| Dart -> Kotlin | `openDefaultPdfSettings` | Open PDF Tools app info (not a PDF association selector) |
 | Kotlin -> Dart | `openPdf` | Deliver a warm PDF import |
 | Kotlin -> Dart | `openPdfError` | Report failure to import an intent URI |
 
