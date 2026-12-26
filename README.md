@@ -130,9 +130,29 @@ notices. New changes should not add analyzer errors or warnings.
 ## Use as the default PDF viewer
 
 1. Install PDF Tools.
-2. Open a PDF from Android Files.
-3. Choose **PDF Tools**.
-4. Select **Always**.
+2. Open a downloaded PDF from Android Files.
+3. Choose **PDF Tools** in the Android app picker.
+4. Select **Always**, if offered.
+
+If another viewer opens automatically, go to Android Settings > Apps > that
+viewer > Open by default and clear its defaults if available, then retry.
+Some file managers use an internal viewer or only offer an **Open with** menu.
+Android controls whether a permanent choice is available. The **Open PDFs by
+default** entry in PDF Tools settings explains this process; verified web links
+are unrelated to PDF file associations.
+
+To verify handler registration on a connected Android device without opening
+a file, run:
+
+```bash
+adb shell cmd package query-activities --brief -a android.intent.action.VIEW -t application/pdf -d content://example.test/document.pdf
+adb shell cmd package query-activities --brief -a android.intent.action.VIEW -t application/pdf -d file:///sdcard/Download/example.pdf
+```
+
+Both should list `com.pdftoolkit.pdf_tool/.MainActivity` when installed.
+For an end-to-end check, open a real PDF from Files with the app closed, then
+open a different PDF while it is running. Confirm both reach the PDF viewer.
+After choosing Always, reopen a PDF from Files and verify the choice persists.
 
 The Android activity accepts `application/pdf` view intents on cold and warm
 launches. PDFs opened through another app are copied into short-lived cache

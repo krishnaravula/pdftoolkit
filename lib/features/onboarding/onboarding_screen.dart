@@ -47,7 +47,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     (
       Icons.picture_as_pdf_outlined,
       'Your everyday PDF viewer',
-      'Open a PDF from Android Files, choose PDF Tools, and tap Always to make it your default.',
+      'Open a PDF in Android Files, choose PDF Tools, and tap Always if available. See Settings for help changing the default viewer.',
     ),
   ];
 
