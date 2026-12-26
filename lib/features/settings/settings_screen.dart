@@ -91,9 +91,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Android app info could not be opened.'),
-        ),
+        const SnackBar(content: Text('Android app info could not be opened.')),
       );
     }
   }
